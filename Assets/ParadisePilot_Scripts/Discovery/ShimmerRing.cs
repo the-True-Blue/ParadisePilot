@@ -47,7 +47,7 @@ namespace ParadisePilot.Discovery
         public static event Action<ShimmerRing, PhotoScoreData> OnRingCollected;
 
         private bool isCollected;
-        private AudioSource audioSource;
+        [SerializeField] private AudioSource audioSource;
         private float nextRadarChirpTime;
 
         public string LandmarkID => landmarkID;
@@ -69,6 +69,8 @@ namespace ParadisePilot.Discovery
                 audioSource.spatialBlend = 1f; // 3D sound
                 audioSource.playOnAwake = false;
             }
+            else 
+            { }
         }
 
         private void Start()
@@ -86,7 +88,7 @@ namespace ParadisePilot.Discovery
             if (isCollected) return;
 
             // Subtle rotating shimmer effect
-            transform.Rotate(Vector3.forward, 45f * Time.deltaTime, Space.Self);
+            transform.Rotate(Vector3.up, 45f * Time.deltaTime, Space.Self);
         }
 
         /// <summary>
@@ -133,8 +135,10 @@ namespace ParadisePilot.Discovery
             // 1. Play tactile resonant chime
             if (ringCollectSound != null && audioSource != null)
             {
+                audioSource.resource = ringCollectSound;
                 audioSource.pitch = 1.0f;
-                audioSource.PlayOneShot(ringCollectSound, 1.0f);
+                audioSource.Play();
+                Debug.Log("Playing sound");
             }
 
             // 2. Calculate B-Roll Score based on GDD v2.0 criteria:
