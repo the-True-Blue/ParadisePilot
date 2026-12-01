@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections;
 using ParadisePilot.Core;
 using ParadisePilot.Flight;
 
@@ -15,9 +16,8 @@ namespace ParadisePilot.Discovery
 
     /// <summary>
     /// Wii Sports Resort inspired Shimmer Ring (i-Point) for Paradise Pilot.
-    /// Floats above POIs and hidden landmarks on the stylized planet.
-    /// Approaching causes the dashboard radar to chirp at a quickening tempo.
-    /// Flying through triggers the resonant chime, shutter snap, and B-roll photo capture.
+    /// Floats above POIs and hidden landmarks on the 500m stylized planet.
+    /// Uses Fresnel/scrolling-noise ring visual, collect burst particles, and gentle _VFXIntensity-scaled flash.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class ShimmerRing : MonoBehaviour
@@ -29,9 +29,17 @@ namespace ParadisePilot.Discovery
         [SerializeField] private string historicalLore = "Ancient limestone sea stacks where migratory gulls rest amidst the Mediterranean breeze.";
         [SerializeField] private InsightStream streamType = InsightStream.Cultural;
 
-        [Header("Ring Visuals & Audio")]
+        [Header("Ring Visuals & VFX")]
         [SerializeField] private float ringRadius = 8f;
-        [SerializeField] private Color ringColor = new Color(0.3f, 0.85f, 1f, 0.9f);
+        [SerializeField] private Color ringColor = new Color(0.25f, 0.92f, 1f, 0.95f);
+        [SerializeField] private GameObject visualRoot;
+        [SerializeField] private ParticleSystem collectBurstParticles;
+        [SerializeField] private Light collectFlashLight;
+        [SerializeField] private float collectFlashIntensity = 5.0f;
+        [SerializeField] private float collectFlashDuration = 0.35f;
+        [SerializeField] private float spinDegreesPerSecond = 28f;
+
+        [Header("Audio")]
         [SerializeField] private AudioClip proximityChirpSound;
         [SerializeField] private AudioClip ringCollectSound;
 
@@ -48,6 +56,7 @@ namespace ParadisePilot.Discovery
 
         private bool isCollected;
         [SerializeField] private AudioSource audioSource;
+        private Collider triggerCollider;
         private float nextRadarChirpTime;
 
         public string LandmarkID => landmarkID;
@@ -59,23 +68,32 @@ namespace ParadisePilot.Discovery
 
         private void Awake()
         {
-            Collider col = GetComponent<Collider>();
-            col.isTrigger = true;
+            triggerCollider = GetComponent<Collider>();
+            triggerCollider.isTrigger = true;
 
             audioSource = GetComponent<AudioSource>();
             if (audioSource == null)
             {
                 audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.spatialBlend = 1f; // 3D sound
-                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 0.7f;
             }
-            else 
-            { }
+            audioSource.playOnAwake = false;
+
+            if (visualRoot == null)
+            {
+                Transform child = transform.Find("Visual_Ring");
+                if (child != null) visualRoot = child.gameObject;
+            }
+
+            if (collectFlashLight != null)
+            {
+                collectFlashLight.intensity = 0f;
+                collectFlashLight.enabled = false;
+            }
         }
 
         private void Start()
         {
-            // Auto-align ring so its 'up' points along planet-normal
             if (PlanetDescriptor.Instance != null)
             {
                 Vector3 planetUp = PlanetDescriptor.Instance.GetUpVector(transform.position);
@@ -87,14 +105,12 @@ namespace ParadisePilot.Discovery
         {
             if (isCollected) return;
 
-            // Subtle rotating shimmer effect
-            transform.Rotate(Vector3.up, 45f * Time.deltaTime, Space.Self);
+            if (visualRoot != null)
+            {
+                visualRoot.transform.Rotate(Vector3.forward, spinDegreesPerSecond * Time.deltaTime, Space.Self);
+            }
         }
 
-        /// <summary>
-        /// Evaluates radar chirp frequency when plane is approaching.
-        /// Called by cockpit radar or player proximity.
-        /// </summary>
         public void ProcessRadarPing(Vector3 aircraftPosition)
         {
             if (isCollected) return;
@@ -102,7 +118,6 @@ namespace ParadisePilot.Discovery
             float distance = Vector3.Distance(aircraftPosition, transform.position);
             if (distance > radarDetectionRange) return;
 
-            // Radar chirp tempo quickens as distance decreases (0.1s at closest to 1.2s at max range)
             float normalizedDist = distance / radarDetectionRange;
             float chirpInterval = Mathf.Lerp(0.12f, 1.2f, normalizedDist);
 
@@ -131,24 +146,63 @@ namespace ParadisePilot.Discovery
         private void CollectRing(ArcadeFlightController flight)
         {
             isCollected = true;
+            if (triggerCollider != null) triggerCollider.enabled = false;
 
-            // 1. Play tactile resonant chime
+            // 1. Play tactile chime cleanly without immediately destroying AudioSource
             if (ringCollectSound != null && audioSource != null)
             {
-                audioSource.resource = ringCollectSound;
                 audioSource.pitch = 1.0f;
-                audioSource.Play();
-                Debug.Log("Playing sound");
+                audioSource.PlayOneShot(ringCollectSound, 0.9f);
             }
 
-            // 2. Calculate B-Roll Score based on GDD v2.0 criteria:
-            // Bank angle, Speed, and Golden-Hour / approach alignment
+            // 2. Collect burst particles & smooth _VFXIntensity-scaled flash (no strobing)
+            float vfx = VFXAccessibilityGlobals.VFXIntensity;
+            if (collectBurstParticles != null && vfx > 0.01f)
+            {
+                collectBurstParticles.Play();
+            }
+            if (collectFlashLight != null && vfx > 0.01f)
+            {
+                StartCoroutine(FlashLightRoutine(vfx));
+            }
+
+            // 3. Score using visual bank (CurrentVisualRoll), speed, and golden-hour approach alignment
             PhotoScoreData scoreData = CalculateBRollScore(flight);
 
-            // 3. Dispatch global collection event for Postcard UI and Photo Capture
+            // 4. Notify listeners (Postcard UI, Photo Capture, Episode Manager)
             OnRingCollected?.Invoke(this, scoreData);
 
-            // 4. Fade ring visual
+            // 5. Hide ring geometry immediately while letting chime & burst particles finish
+            if (visualRoot != null)
+            {
+                visualRoot.SetActive(false);
+            }
+            StartCoroutine(DisableAfterVFXRoutine());
+        }
+
+        private IEnumerator FlashLightRoutine(float vfxIntensity)
+        {
+            collectFlashLight.enabled = true;
+            float peak = collectFlashIntensity * vfxIntensity;
+            float elapsed = 0f;
+            float dur = Mathf.Max(0.1f, collectFlashDuration);
+
+            while (elapsed < dur)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / dur);
+                // Smooth ease-out fade (zero strobing)
+                collectFlashLight.intensity = Mathf.Lerp(peak, 0f, t * t);
+                yield return null;
+            }
+
+            collectFlashLight.intensity = 0f;
+            collectFlashLight.enabled = false;
+        }
+
+        private IEnumerator DisableAfterVFXRoutine()
+        {
+            yield return new WaitForSeconds(1.8f);
             gameObject.SetActive(false);
         }
 
@@ -159,21 +213,20 @@ namespace ParadisePilot.Discovery
             data.Lore = historicalLore;
             data.Stream = streamType;
 
-            // Rating Criterion 1: Bank Angle (Daring knife-edge or high bank yields higher score)
-            float rollAngle = Mathf.Abs(flight.transform.eulerAngles.z);
-            if (rollAngle > 180f) rollAngle = 360f - rollAngle;
-            bool highBank = rollAngle > 30f;
+            // Criterion 1: Visual bank angle (CurrentVisualRoll from Phase 2)
+            float rollAngle = Mathf.Abs(flight.CurrentVisualRoll);
+            bool highBank = rollAngle >= 25f;
 
-            // Rating Criterion 2: Speed (High speed through ring)
-            bool highSpeed = flight.CurrentSpeed > 60f;
+            // Criterion 2: Airspeed through the ring
+            bool highSpeed = flight.CurrentSpeed >= 52f;
 
-            // Rating Criterion 3: Alignment with ring normal
-            float approachAngle = Mathf.Abs(Vector3.Dot(flight.transform.forward, transform.forward));
-            bool cleanAlignment = approachAngle > 0.6f;
+            // Criterion 3: Clean approach / golden-hour framing
+            float approachDot = Mathf.Abs(Vector3.Dot(flight.transform.forward, transform.forward));
+            bool cleanApproach = approachDot >= 0.55f;
 
             int stars = 1;
             if (highBank || highSpeed) stars++;
-            if (highBank && highSpeed && cleanAlignment) stars = 3;
+            if (highBank && highSpeed && cleanApproach) stars = 3;
 
             data.StarRating = stars;
             data.Airspeed = flight.CurrentSpeed;

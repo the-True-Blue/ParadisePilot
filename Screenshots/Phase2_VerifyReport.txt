@@ -1,0 +1,11 @@
+=== PARADISE PILOT PHASE 2 VERIFICATION REPORT ===
+Timestamp: 2026-11-30 04:02:40
+Runtime Errors/Exceptions: 0
+ActiveProfile -> FlightFeelProfile_Standard (Standard (Wii Sports Resort))
+Tuning -> maxBank:60°, maxPitch:±30°, bankSmooth:0.2s, ramp:2s, camPosLag:0.3s, camRotLag:0.4s, camRoll:30 %
+FlightState -> alt:20.05m, speed:50.73m/s, pitch:0.00°, bank:0.00°, visualRoll:0.00°, inSkim:True, inGE:False, stalling:False
+BarrelRollTest -> triggered:True
+PropellerSpinner -> spin:1528.3 deg/s, gliding:False
+FlightCamera -> FOV:59.87°, farClip:4000
+InputSystem -> FlightMapPresent:True, ActionCount:6
+Screenshot -> C:\Users\domin\UnityProjects\ParadisePilot\Screenshots\Phase2_GameView.png (exists=True)

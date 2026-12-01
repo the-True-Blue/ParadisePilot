@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04905f7bdae661c488de483631c3caf6, type: 3}
+  m_Name: FlightFeelProfile_Sporty
+  m_EditorClassIdentifier: Assembly-CSharp::ParadisePilot.Flight.FlightFeelProfile
+  presetType: 2
+  presetDisplayName: Sporty (Acrobatic)
+  description: "Snappy stunt & photo-carving preset: 68\xB0 bank, \xB136\xB0 pitch, 0.14s attitude response, sharper carving yaw, and dynamic 35% camera roll."
+  cruiseBandSpeed: 102
+  skimBandSpeed: 56
+  accelerateMultiplier: 1.7
+  brakeMultiplier: 0.5
+  glideMultiplier: 0.7
+  throttleRampTime: 1.7
+  diveSpeedGainRate: 18
+  climbSpeedLossRate: 11
+  minFlightSpeed: 16
+  maxFlightSpeed: 165
+  maxBankAngle: 68
+  maxPitchAngle: 36
+  bankSmoothTime: 0.14
+  pitchSmoothTime: 0.15
+  autoLevelPitchStrength: 0.6
+  bankToYawFactor: 1.12
+  yawSpeedReference: 55
+  minYawSpeedFactor: 0.8
+  maxYawSpeedFactor: 1.55
+  barrelRollDuration: 0.45
+  barrelRollCooldown: 0.25
+  doubleFlickWindow: 0.28
+  doubleFlickThreshold: 0.75
+  barrelRollSpeedBurst: 12
+  stallSpeedThreshold: 24
+  stallClimbAngleThreshold: 24
+  stallNoseDropAngle: 18
+  stallRecoverySpeed: 35
+  stallSpeedRebuildRate: 18
+  bounceSpeedRetention: 0.65
+  bounceOutwardLiftRatio: 0.38
+  bounceRealignDuration: 0.5
+  bounceCooldown: 0.4
+  groundEffectMaxCushion: 9
+  groundEffectSpeedBonus: 0.22
+  terrainAvoidanceAltitude: 8
+  terrainAvoidancePush: 12
+  terrainLookAheadDistance: 26
+  skimCameraDistance: 13.5
+  skimCameraHeight: 4.2
+  skimCameraBaseFOV: 56
+  cruiseCameraDistance: 23
+  cruiseCameraHeight: 7.8
+  cruiseCameraBaseFOV: 68
+  speedFovMaxBonus: 16
+  cameraPositionLag: 0.26
+  cameraRotationLag: 0.34
+  cameraBankRollFactor: 0.35
+  cameraLookAheadDistance: 14
+  cameraTurnLookAhead: 4.5
+  cameraFovSmoothTime: 0.35

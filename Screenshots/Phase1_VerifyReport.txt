@@ -1,0 +1,10 @@
+=== PARADISE PILOT PHASE 1 VERIFICATION REPORT ===
+Timestamp: 2026-11-30 03:40:00
+Runtime Errors/Exceptions: 0
+Layers -> Player:6, Terrain:8, Water:4
+PlanetDescriptor -> terrainMask:256, waterMask:16
+Ocean_Sphere -> layer:4 (Water)
+Player_Root -> name:Player_Root, layer:6 (Player), alt:20.04m, speed:45.00m/s, inSkim:True, inGroundEffect:False
+PropellerSpinner -> pivot:Propeller_Pivot, spinDegPerSec:1440.0, localEuler:(0.00, 0.00, 208.92)
+FlightCamera -> present:True, farClip:4000
+Screenshot -> C:\Users\domin\UnityProjects\ParadisePilot\Screenshots\Phase1_GameView.png (exists=True)

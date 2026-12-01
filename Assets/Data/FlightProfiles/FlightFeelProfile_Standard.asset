@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04905f7bdae661c488de483631c3caf6, type: 3}
+  m_Name: FlightFeelProfile_Standard
+  m_EditorClassIdentifier: Assembly-CSharp::ParadisePilot.Flight.FlightFeelProfile
+  presetType: 1
+  presetDisplayName: Standard (Wii Sports Resort)
+  description: "Signature Island Flyover feel: 60\xB0 max bank, \xB130\xB0 pitch, 0.2s SmoothDamp attitude easing, 2s throttle ramp, and 30% rolling lazy camera."
+  cruiseBandSpeed: 88
+  skimBandSpeed: 48
+  accelerateMultiplier: 1.55
+  brakeMultiplier: 0.55
+  glideMultiplier: 0.72
+  throttleRampTime: 2
+  diveSpeedGainRate: 14
+  climbSpeedLossRate: 9
+  minFlightSpeed: 16
+  maxFlightSpeed: 145
+  maxBankAngle: 60
+  maxPitchAngle: 30
+  bankSmoothTime: 0.2
+  pitchSmoothTime: 0.2
+  autoLevelPitchStrength: 0.85
+  bankToYawFactor: 0.92
+  yawSpeedReference: 50
+  minYawSpeedFactor: 0.75
+  maxYawSpeedFactor: 1.4
+  barrelRollDuration: 0.55
+  barrelRollCooldown: 0.35
+  doubleFlickWindow: 0.28
+  doubleFlickThreshold: 0.75
+  barrelRollSpeedBurst: 8
+  stallSpeedThreshold: 22
+  stallClimbAngleThreshold: 20
+  stallNoseDropAngle: 16
+  stallRecoverySpeed: 32
+  stallSpeedRebuildRate: 18
+  bounceSpeedRetention: 0.65
+  bounceOutwardLiftRatio: 0.38
+  bounceRealignDuration: 0.5
+  bounceCooldown: 0.4
+  groundEffectMaxCushion: 10
+  groundEffectSpeedBonus: 0.18
+  terrainAvoidanceAltitude: 10
+  terrainAvoidancePush: 14
+  terrainLookAheadDistance: 26
+  skimCameraDistance: 13.5
+  skimCameraHeight: 4.2
+  skimCameraBaseFOV: 56
+  cruiseCameraDistance: 23
+  cruiseCameraHeight: 7.8
+  cruiseCameraBaseFOV: 68
+  speedFovMaxBonus: 14
+  cameraPositionLag: 0.3
+  cameraRotationLag: 0.4
+  cameraBankRollFactor: 0.3
+  cameraLookAheadDistance: 14
+  cameraTurnLookAhead: 4.5
+  cameraFovSmoothTime: 0.35
